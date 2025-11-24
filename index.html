@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>孤灯 v6.6 | 赌徒契约</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="vignette"></div>
+
+<!-- 入坑引导/心理侧写层 -->
+<div id="onboarding-overlay" class="overlay" style="display:none; background:#000; z-index:1000;">
+    <div class="skip-btn" id="skip-btn" data-action="skipOnboarding">[ SKIP ]</div>
+    <div id="term-content" style="max-width: 650px; padding: 40px; font-family: 'Courier New', monospace; line-height: 1.8; width: 100%;">
+        <div id="term-text" class="typing-cursor" style="color: #0f0; text-shadow: 0 0 5px #0f0; font-size: 18px; min-height: 120px; white-space: pre-wrap;"></div>
+        <div id="term-choices" style="margin-top: 30px; display: flex; flex-direction: column; gap: 15px;"></div>
+    </div>
+</div>
+
+<!-- 主菜单 -->
+<div id="menu" class="overlay">
+    <h1>孤灯 V.6.6</h1>
+    <h2>赌徒契约 | 自由意志</h2>
+
+    <div id="row-0-col-0" class="ctrl-toggle-btn" data-action="toggleControl"><span>🎮</span><span id="ctrl-text">操作: 键盘 (WASD)</span></div>
+    <div id="row-0-col-1" class="ctrl-toggle-btn" data-action="toggleZen" style="border-color: #888; color: #aaa;"><span>⚪</span><span id="zen-text">心流: 关闭 (焦虑)</span></div>
+    <div id="row-0-col-2" class="ctrl-toggle-btn" data-action="openSettings"><span>⚙️</span><span>感官调节</span></div>
+
+    <div id="row-1-col-0" class="roulette-btn" data-action="enterRoulette"><span>🎲 命运轮盘</span><span style="font-size:14px; color:#aaa; margin-left:10px">COST: 200</span></div>
+
+    <div class="diff-selector">
+        <div id="row-2-col-0" class="diff-btn" data-diff="0">入梦<span class="multiplier">x0.5</span></div>
+        <div id="row-2-col-1" class="diff-btn active" data-diff="1">现实<span class="multiplier">x1.0</span></div>
+        <div id="row-2-col-2" class="diff-btn" data-diff="2">深渊<span class="multiplier">x1.5</span></div>
+    </div>
+
+    <div class="shop-info">
+        <div id="row-3-col-0" class="shop-card" data-buy="dmg"><div>⚔️ 愤怒 Lv.<span id="lvl-dmg">0</span></div><div style="color:#fb0" id="cost-dmg">100</div></div>
+        <div id="row-3-col-1" class="shop-card" data-buy="hp"><div>❤️ 理智 Lv.<span id="lvl-hp">0</span></div><div style="color:#fb0" id="cost-hp">100</div></div>
+        <div id="row-3-col-2" class="shop-card" data-buy="greed"><div>🧲 欲望 Lv.<span id="lvl-greed">0</span></div><div style="color:#fb0" id="cost-greed">100</div></div>
+    </div>
+
+    <!-- 新增：赌徒契约面板 -->
+    <div class="wager-panel">
+        <div style="color: #666; font-size: 12px; margin-bottom: 5px; letter-spacing: 2px;">--- 赌徒契约 ---</div>
+        <div id="row-4-col-0" class="ctrl-toggle-btn" data-action="toggleWager" style="width: 100%; justify-content: center; font-size: 14px; padding: 8px; border-style: dashed;">
+            <span id="wager-status">未签署 (点击下注 50%)</span>
+        </div>
+        <div id="wager-info" style="display:none; margin-top:5px; font-size:12px; color:#fb0;">
+            目标: 击杀 <span id="wager-target" style="color:#fff; font-weight:bold;">0</span> | 
+            赌注: <span id="wager-cost">0</span> → 回报: <span id="wager-reward">0</span>
+        </div>
+    </div>
+
+    <div style="font-size: 18px; margin-bottom:15px; color:#888">余烬 (Souls): <span class="highlight" id="menu-souls">0</span></div>
+    <!-- 注意：开始按钮的 ID 改为 row-5，因为上方插了一行 -->
+    <div id="row-5-col-0" class="start-btn-area" data-action="start">[ SPACE ] 踏入轮回</div>
+</div>
+
+<!-- 暂停菜单 -->
+<div id="pause-screen" class="overlay" style="display:none; background: rgba(0,0,0,0.6); backdrop-filter: blur(10px); z-index:190;">
+    <h2 style="color:#fff; letter-spacing:8px; margin-bottom:40px; text-shadow: 0 0 10px #0ff;">意识停滞</h2>
+    <div class="ctrl-toggle-btn" data-action="togglePause">继续轮回 (ESC)</div>
+    <div class="ctrl-toggle-btn" data-action="openSettingsPause">感官调节</div>
+    <div class="ctrl-toggle-btn" data-action="quitGame" style="border-color:#fb0; color:#fb0; margin-top:20px; box-shadow: 0 0 10px rgba(255,180,0,0.2);">主动熄灭 (结算并退出)</div>
+</div>
+
+<!-- 设置菜单 -->
+<div id="settings-screen" class="overlay" style="display:none; z-index: 300; background:rgba(0,0,0,0.95);">
+    <h2 style="color:#fff; margin-bottom:40px">感官调节</h2>
+    <div class="setting-row"><label>听觉喧嚣 (VOLUME)</label><input type="range" id="opt-vol" min="0" max="100" value="30"><span id="val-vol" class="highlight">30%</span></div>
+    <div class="setting-row"><label>视觉动荡 (SHAKE)</label><input type="range" id="opt-shake" min="0" max="200" value="100"><span id="val-shake" class="highlight">100%</span></div>
+    <div class="ctrl-toggle-btn" data-action="closeSettings" style="margin-top:40px; width:150px">确认</div>
+</div>
+
+<div id="roulette-overlay" class="overlay" style="display:none; z-index:150"><div class="roulette-ui"><div id="roulette-msg">按 [空格 SPACE] 投入 200 余烬</div><div style="font-size:16px; color:#666; margin-top:15px;">命运没有记忆，但你有。</div></div></div>
+
+<!-- HUD -->
+<div id="hud">
+    <div class="bars"><div class="bar-wrap"><div id="hp-bar" class="bar-fill hp-fill"></div></div><div class="bar-wrap"><div id="xp-bar" class="bar-fill xp-fill"></div></div><div style="font-size: 12px; color:#666; margin-top:5px;">MENTAL STABILITY / EGO GROWTH</div></div>
+    <div class="stats-corner"><div class="soul-counter">§ <span id="hud-souls">0</span></div><div style="color:#888; font-size:14px; letter-spacing:1px">SIN PURGED: <span id="hud-kills">0</span></div></div>
+</div>
+
+<div id="levelup-screen" class="overlay"><h2 style="color:#fff; text-shadow: 0 0 10px #0ff; font-size:2em">精神升格</h2><div class="card-container" id="card-box" style="display:flex; gap:20px"></div></div>
+
+<div id="gameover-screen" class="overlay" style="display:none">
+    <h1 style="color:#f33; text-shadow: 5px 0 10px #000">灯灭</h1>
+    <h2 style="margin-top:0; color:#aaa">收获: <span class="highlight" id="end-souls">0</span> 余烬</h2>
+    <div style="color:#666; font-style:italic; margin-bottom: 30px;">"赌徒总以为下一次会不同..."</div>
+    <div class="start-btn-area" onclick="location.reload()" style="border-color:#f33; color:#f33">[R] 重塑肉身</div>
+</div>
+
+<canvas id="gameCanvas"></canvas>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
